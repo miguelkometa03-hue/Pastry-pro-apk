@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF8F3">
+<title>Leche y Miel</title>
+<style>
+:root{--bg:#FBF8F3;--card:#fff;--ink:#2B2622;--gr:#7A736B;--gr2:#EFEBE4;--bd:#E6E0D6;--ca:#B8742A;--cam:#F6E9D6;--go:#D9A441;--ok:#4C8B5A;--er:#C2503F}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg);color:var(--ink);font:16px/1.35 system-ui,-apple-system,Roboto,sans-serif}
+#app{display:flex;flex-direction:column;height:100%;padding-top:env(safe-area-inset-top)}
+main{flex:1;overflow-y:auto;padding:14px 14px 28px}
+h1{font:700 26px Georgia,serif}.sub{color:var(--gr);font-size:13px;margin:2px 0 12px}
+h2{font:700 12px system-ui;letter-spacing:1px;color:var(--ca);margin:18px 2px 8px;display:flex;justify-content:space-between}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:16px;padding:12px;margin-bottom:10px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:11px;color:var(--gr);margin-bottom:3px;font-weight:600}
+input,select{width:100%;height:46px;background:var(--bg);color:var(--ink);border:1px solid var(--bd);border-radius:12px;padding:0 12px;font:inherit}
+input:focus,select:focus{outline:2px solid var(--go);border-color:var(--go)}
+button{font:700 15px inherit;border:0;border-radius:12px;min-height:46px;padding:0 16px;background:var(--ca);color:#fff;cursor:pointer}
+button.g{background:var(--gr2);color:var(--ink)}button.s{min-height:36px;padding:0 12px;font-size:13px;border-radius:10px}
+.seg{display:flex;background:var(--gr2);border-radius:14px;padding:4px;margin-bottom:12px}
+.seg button{flex:1;background:none;color:var(--gr);min-height:42px}.seg button.on{background:#fff;color:var(--ca);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.sum{position:sticky;top:-14px;z-index:5;margin:0 -14px 12px;padding:10px 14px;background:linear-gradient(135deg,#B8742A,#D9A441);color:#fff;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center;box-shadow:0 3px 10px rgba(120,80,20,.25)}
+.sum b{display:block;font:700 18px Georgia,serif}.sum span{font-size:10px;opacity:.9;letter-spacing:.3px}
+.ing{border-left:5px solid var(--go)}.ing.f{border-left-color:var(--ca)}.ing.l{border-left-color:#8FB3C9}
+.nm{font-weight:700;font-size:17px;height:44px;border:0;border-bottom:1px solid var(--bd);border-radius:0;background:none;padding:0 2px}
+.r2{display:grid;grid-template-columns:.9fr 1.5fr 1fr .9fr;gap:8px;margin-top:8px;align-items:end}
+.gm{font:700 24px Georgia,serif;color:var(--ca);height:46px;display:flex;align-items:center}.cc{font-weight:700;height:46px;display:flex;align-items:center;font-size:14px}
+.ch{display:flex;gap:6px;margin-top:8px}.ch i{font-style:normal;font-size:12px;padding:5px 10px;border-radius:14px;background:var(--gr2);color:var(--gr);cursor:pointer}.ch i.on{background:var(--cam);color:var(--ca);font-weight:700}
+.x{background:none;color:var(--er);min-width:44px;padding:0;font-size:24px}
+.tot{display:flex;justify-content:space-between;font-weight:700;padding:6px 4px 12px}
+.tag{font-size:11px;padding:3px 9px;border-radius:10px;background:var(--cam);color:var(--ca);font-weight:700}
+.empty{text-align:center;color:var(--gr);padding:34px 0}
+.stp{display:grid;grid-template-columns:1fr 64px 64px 44px;gap:6px;margin-bottom:8px}
+.big{width:100%;margin-top:6px}
+nav{display:flex;background:#fff;border-top:1px solid var(--bd);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;background:none;color:var(--gr);border-radius:0;min-height:62px;font-size:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0}
+nav button.on{color:var(--ca)}nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;opacity:0;transition:.25s;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="app"><main id="v"></main><nav id="nav"></nav></div>
+<datalist id="cat"></datalist><div id="toast"></div>
+<script>
+const CUR={USD:'$',COP:'$',MXN:'$',EUR:'€',ARS:'$',PEN:'S/',CLP:'$',BRL:'R$'};
+// nombre, harina, líquido, costo/kg
+const CAT=[['Harina de trigo',1,0,1.5],['Harina de fuerza',1,0,1.7],['Harina integral',1,0,1.8],['Agua',0,1,.01],['Leche',0,1,1],['Huevo',0,1,3],['Crema de leche',0,1,6],['Sal',0,0,.8],['Levadura fresca',0,0,4.5],['Masa madre',0,0,1],['Azúcar',0,0,1.2],['Mantequilla',0,0,9],['Aceite',0,0,3],['Miel',0,0,6],['Chocolate',0,0,14],['Yemas',0,1,6],['Maicena',0,0,2.5]];
+const PRE=[
+['Baguette Francesa','panaderia','Pan clásico',[['Harina de trigo',100],['Agua',65],['Sal',2],['Levadura fresca',1.5]],[['Autólisis',30],['Amasado',12],['Reposo en bloque',120,24],['Fermentación final',90,24],['Horneado con vapor',25,250]]],
+['Pan de Masa Madre','panaderia','Masa madre',[['Harina de trigo',100],['Agua',75],['Masa madre',20],['Sal',2]],[['Autólisis',60],['Fermentación en bloque',240,24],['Horneado',45,240]]],
+['Brioche','panaderia','Enriquecido',[['Harina de fuerza',100],['Huevo',60],['Mantequilla',50],['Azúcar',12],['Sal',2],['Levadura fresca',4]],[['Amasado',25],['Fermentación',90,26],['Horneado',30,180]]],
+['Bizcocho Genovés','pasteleria','Bizcochos',[['Huevo',100],['Azúcar',50],['Harina de trigo',45],['Mantequilla',10]],[['Montado',12],['Horneado',25,180]]],
+['Crema Pastelera','pasteleria','Cremas',[['Leche',100],['Yemas',16],['Azúcar',20],['Maicena',8]],[['Cocción',10,85],['Enfriado',120,4]]],
+['Ganache de Chocolate','pasteleria','Cremas',[['Chocolate',100],['Crema de leche',100]],[['Emulsionar',10],['Reposo',60,20]]]];
+const mk=(a)=>({id:0,name:'',area:a,pieces:10,wpp:a=='panaderia'?100:80,loss:a=='panaderia'?12:0,ings:[],steps:[]});
+const tpl=p=>{const l=mk(p[1]);l.name=p[0];l.ings=p[3].map(i=>{const c=CAT.find(x=>x[0]==i[0])||[0,0,0,0];return{n:i[0],p:i[1],fl:c[1],lq:c[2],c:c[3]}});l.steps=p[4].map(s=>({d:s[0],m:s[1],t:s[2]||''}));return l};
+let S={cur:'USD',mg:60,rec:[],plan:[],lab:null};
+try{const r=localStorage.getItem('lym2');if(r)S=Object.assign(S,JSON.parse(r))}catch(e){}
+if(!S.lab)S.lab=tpl(PRE[0]);
+const save=()=>{try{localStorage.setItem('lym2',JSON.stringify(S))}catch(e){}};
+let tab='calc',fq='',ff='all';
+const $=s=>document.querySelector(s),L=()=>S.lab;
+const m=n=>(CUR[S.cur]||'$')+(+n).toFixed(S.cur=='COP'||S.cur=='CLP'?0:2);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const fmt=g=>g>=1000?(g/1000).toFixed(2)+' kg':g.toFixed(1)+' g';
+$('#cat').innerHTML=CAT.map(c=>`<option value="${c[0]}">`).join('');
+function calc(l,pcs){pcs=pcs||l.pieces;const tp=l.ings.reduce((a,i)=>a+i.p,0),tot=pcs*l.wpp;if(!tp||!tot)return{g:l.ings.map(()=>0),c:l.ings.map(()=>0),raw:0,tp,hy:0,cost:0,cpp:0,fl:0};
+ const raw=tot/(1-Math.min(l.loss,90)/100),g=l.ings.map(i=>i.p*raw/tp),c=l.ings.map((i,k)=>g[k]/1000*i.c);
+ const fl=g.reduce((a,x,k)=>a+(l.ings[k].fl?x:0),0),lq=g.reduce((a,x,k)=>a+(l.ings[k].lq?x:0),0),cost=c.reduce((a,x)=>a+x,0);
+ return{g,c,raw,tp,hy:fl?lq/fl*100:0,cost,cpp:cost/pcs,fl}}
+const grp=i=>i.fl?0:i.lq?1:2,GN=['HARINAS','LÍQUIDOS','OTROS INGREDIENTES'];
+const IC={calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h1M12 12h4M8 16h1M12 16h4"/>',rec:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5M8 8h7"/>',plan:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',set:'<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>'};
+const TABS=[['calc','Calcular'],['rec','Recetas'],['plan','Producción'],['set','Ajustes']];
+const V={
+calc(){const l=L(),pan=l.area=='panaderia',ord=l.ings.map((_,k)=>k).sort((a,b)=>grp(l.ings[a])-grp(l.ings[b])||a-b);let h='',last=-1;
+ for(const k of ord){const i=l.ings[k],g=grp(i);if(g!=last){h+=`<h2>${GN[g]}</h2>`;last=g}
+ h+=`<div class="card ing ${g==0?'f':g==1?'l':''}"><div style="display:flex"><input class="nm" list="cat" placeholder="Ingrediente" data-i="${k}" data-f="n" value="${esc(i.n)}"><button class="x" data-del="${k}">×</button></div>
+ <div class="r2"><div><label>${pan?'% panadero':'%'}</label><input type="number" inputmode="decimal" data-i="${k}" data-f="p" value="${i.p}"></div><div><label>GRAMOS</label><div class="gm" id="g${k}"></div></div><div><label>Costo/kg</label><input type="number" inputmode="decimal" data-i="${k}" data-f="c" value="${i.c}"></div><div><label>Costo</label><div class="cc" id="c${k}"></div></div></div>
+ <div class="ch"><i class="${i.fl?'on':''}" data-tg="fl" data-k="${k}">Harina</i><i class="${i.lq?'on':''}" data-tg="lq" data-k="${k}">Líquido</i></div></div>`}
+ return `<h1>Calculadora</h1><div class="sub">Fórmula profesional · ${pan?'% sobre harina (100%)':'% sobre masa total'}</div>
+<div class="seg"><button class="${pan?'on':''}" data-ar="panaderia">Panadería</button><button class="${pan?'':'on'}" data-ar="pasteleria">Pastelería</button></div>
+<div class="sum"><div><b id="s1"></b><span id="l1"></span></div><div><b id="s2"></b><span>MASA CRUDA</span></div><div><b id="s3"></b><span>COSTO/PIEZA</span></div><div><b id="s4"></b><span>PRECIO SUG.</span></div></div>
+<label>Nombre de la receta</label><input data-n="name" placeholder="Ej: Pan de molde" value="${esc(l.name)}" style="margin-bottom:10px">
+<div class="card g2"><div><label>Piezas</label><input type="number" inputmode="decimal" data-l="pieces" value="${l.pieces}"></div><div><label>Peso por pieza (g)</label><input type="number" inputmode="decimal" data-l="wpp" value="${l.wpp}"></div><div><label>Merma horneo (%)</label><input type="number" inputmode="decimal" data-l="loss" value="${l.loss}"></div><div><label>Margen de ganancia (%)</label><input type="number" inputmode="decimal" data-g="mg" value="${S.mg}"></div></div>
+${h}<button class="g big" id="ai">+ Agregar ingrediente</button><div class="tot"><span>TOTAL</span><span id="tt"></span></div>
+<h2>PROCESO</h2>${l.steps.map((s,k)=>`<div class="stp"><input data-s="${k}" data-f="d" placeholder="Paso..." value="${esc(s.d)}"><input type="number" data-s="${k}" data-f="m" placeholder="min" value="${s.m||''}"><input type="number" data-s="${k}" data-f="t" placeholder="°C" value="${s.t||''}"><button class="x" data-ds="${k}">×</button></div>`).join('')}
+<button class="g big" id="as">+ Agregar paso</button>
+<div class="g2" style="margin-top:14px"><button class="g" id="cp">Copiar ficha</button><button id="sv">Guardar receta</button></div>`},
+rec(){const all=S.rec.map(r=>({id:r.id,name:r.name,area:r.area,sv:1,l:r})).concat(PRE.map((p,k)=>({id:'t'+k,name:p[0],area:p[1],cat:p[2],l:tpl(p)})));
+ const l=all.filter(r=>(ff=='all'||r.area==ff)&&r.name.toLowerCase().includes(fq.toLowerCase()));
+ return `<h1>Recetas</h1><div class="sub">${S.rec.length} guardadas · ${PRE.length} plantillas</div><input id="q" placeholder="Buscar receta..." value="${esc(fq)}" style="margin-bottom:10px">
+<div class="seg">${[['all','Todas'],['panaderia','Pan'],['pasteleria','Pastelería']].map(c=>`<button class="${ff==c[0]?'on':''}" data-ff="${c[0]}">${c[1]}</button>`).join('')}</div>
+${l.length?l.map(r=>{const R=calc(r.l);return `<div class="card"><div style="display:flex;justify-content:space-between;gap:8px"><b style="font-size:17px">${esc(r.name)}</b><span class="tag">${r.sv?'Mía':'Plantilla'}</span></div><div style="color:var(--gr);font-size:13px;margin:4px 0 10px">${r.area=='panaderia'?'Pan · hidratación '+R.hy.toFixed(0)+'%':'Pastelería'} · ${r.l.ings.length} ingredientes · ${m(R.cpp)}/pieza</div><div style="display:flex;gap:8px"><button class="s" data-open="${r.id}" style="flex:1">Abrir</button>${r.sv?`<button class="s g" data-dup="${r.id}">Duplicar</button><button class="s g" data-rm="${r.id}" style="color:var(--er)">Eliminar</button>`:''}</div></div>`}).join(''):'<div class="empty">Sin recetas</div>'}`},
+plan(){const hoy=new Date().toISOString().slice(0,10),all=S.rec.map(r=>[r.id,r.name]).concat(PRE.map((p,k)=>['t'+k,p[0]]));
+ return `<h1>Producción</h1><div class="sub">Programa tu día y escala cantidades</div><div class="card"><label>Receta</label><select id="pf">${all.map(a=>`<option value="${a[0]}">${esc(a[1])}</option>`).join('')}</select><div class="g2" style="margin:10px 0"><div><label>Piezas</label><input id="pp" type="number" inputmode="numeric" placeholder="20"></div><div><label>Fecha</label><input id="pd" type="date" value="${hoy}"></div></div><button id="pa" class="big">Agregar a producción</button></div>
+${S.plan.length?S.plan.map((p,k)=>{const l=find(p.rid);const R=l?calc(l,p.pcs):{raw:0,cost:0,fl:0};return `<div class="card"><div style="display:flex;justify-content:space-between"><b>${esc(p.name)}</b><button class="x" data-dp="${k}" style="min-height:30px">×</button></div><div style="color:var(--gr);font-size:13px;margin:2px 0 8px">${p.date} · ${p.pcs} piezas · masa ${fmt(R.raw)}${R.fl?' · harina '+fmt(R.fl):''} · ${m(R.cost)}</div><button class="s g" data-st="${k}">${{p:'Pendiente',e:'En proceso',c:'✓ Completado'}[p.st]}</button></div>`}).join(''):'<div class="empty">Sin producción</div>'}`},
+set(){return `<h1>Ajustes</h1><div class="sub">Leche y Miel · v3.0 · datos guardados en este dispositivo</div><div class="card"><label>Moneda</label><select data-cu>${Object.keys(CUR).map(c=>`<option${c==S.cur?' selected':''}>${c}</option>`).join('')}</select></div><div class="card"><label>Margen de ganancia por defecto (%)</label><input type="number" inputmode="decimal" data-g="mg" value="${S.mg}"></div><div class="card"><b>Borrar todos los datos</b><div style="color:var(--gr);font-size:13px;margin:4px 0 10px">Elimina recetas, producción y ajustes.</div><button id="rs" class="g" style="color:var(--er)">Borrar todo</button></div>`}};
+function find(id){const r=S.rec.find(x=>x.id==id);if(r)return r;const k=String(id).startsWith('t')?+String(id).slice(1):-1;return PRE[k]?tpl(PRE[k]):null}
+function upd(){const l=L(),R=calc(l),pan=l.area=='panaderia';if(!$('#s1'))return;
+ l.ings.forEach((_,k)=>{const a=$('#g'+k),b=$('#c'+k);if(a){a.textContent=fmt(R.g[k]);b.textContent=m(R.c[k])}});
+ $('#s1').textContent=pan?R.hy.toFixed(1)+'%':R.tp.toFixed(1)+'%';$('#l1').textContent=pan?'HIDRATACIÓN':'TOTAL %';
+ $('#s2').textContent=fmt(R.raw);$('#s3').textContent=m(R.cpp);$('#s4').textContent=m(R.cpp*(1+S.mg/100));
+ $('#tt').textContent=R.tp.toFixed(1)+'% · '+fmt(R.raw)+' · '+m(R.cost);save()}
+function render(){const y=$('#v').scrollTop;$('#v').innerHTML=V[tab]();$('#nav').innerHTML=TABS.map(t=>`<button class="${t[0]==tab?'on':''}" data-t="${t[0]}"><svg viewBox="0 0 24 24">${IC[t[0]]}</svg>${t[1]}</button>`).join('');$('#v').scrollTop=y;upd();save()}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.opacity=1;setTimeout(()=>e.style.opacity=0,1800)}
+function ficha(){const l=L(),R=calc(l);return `${l.name||'Receta'} (${l.area=='panaderia'?'Panadería':'Pastelería'})\n${l.pieces} piezas x ${l.wpp} g · masa ${fmt(R.raw)}${l.area=='panaderia'?' · hidratación '+R.hy.toFixed(1)+'%':''}\n\n`+l.ings.map((i,k)=>`- ${i.n||'?'}: ${i.p}% = ${R.g[k].toFixed(1)} g (${m(R.c[k])})`).join('\n')+`\n\nCosto total ${m(R.cost)} · por pieza ${m(R.cpp)} · precio sugerido ${m(R.cpp*(1+S.mg/100))}`+(l.steps.length?'\n\nProceso:\n'+l.steps.map((s,k)=>`${k+1}. ${s.d}${s.m?' ('+s.m+' min':''}${s.t?(s.m?', ':' (')+s.t+'°C':''}${s.m||s.t?')':''}`).join('\n'):'')}
+document.addEventListener('click',e=>{const d=e.target.closest('[data-t],[data-ar],[data-ff],[data-del],[data-ds],[data-tg],[data-open],[data-dup],[data-rm],[data-st],[data-dp],button[id]');if(!d)return;const D=d.dataset,id=d.id,l=L();
+ if(D.t){tab=D.t;render();$('#v').scrollTop=0;return}
+ if(D.ar){l.area=D.ar}else if(D.ff){ff=D.ff}
+ else if(D.del!=null){l.ings.splice(D.del,1)}else if(D.ds!=null){l.steps.splice(D.ds,1)}
+ else if(D.tg){const i=l.ings[D.k];i[D.tg]=i[D.tg]?0:1;if(D.tg=='fl'&&i.fl)i.lq=0;if(D.tg=='lq'&&i.lq)i.fl=0}
+ else if(id=='ai'){l.ings.push({n:'',p:0,fl:0,lq:0,c:0})}else if(id=='as'){l.steps.push({d:'',m:'',t:''})}
+ else if(id=='cp'){const t=ficha();(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Ficha copiada'),()=>toast('No se pudo copiar'));return}
+ else if(id=='sv'){if(!l.name.trim()){toast('Ponle un nombre a la receta');return}const c=JSON.parse(JSON.stringify(l));const o=S.rec.find(r=>r.id==l.id);if(o)Object.assign(o,c);else{c.id='r'+Date.now();l.id=c.id;S.rec.unshift(c)}toast('Receta guardada')}
+ else if(D.open){S.lab=JSON.parse(JSON.stringify(find(D.open)));if(String(D.open).startsWith('t'))S.lab.id=0;tab='calc'}
+ else if(D.dup){const r=JSON.parse(JSON.stringify(S.rec.find(x=>x.id==D.dup)));r.id='r'+Date.now();r.name+=' (copia)';S.rec.unshift(r)}
+ else if(D.rm){if(!confirm('¿Eliminar receta?'))return;S.rec=S.rec.filter(x=>x.id!=D.rm)}
+ else if(id=='pa'){const n=+$('#pp').value;if(!n)return toast('Indica las piezas');const s=$('#pf');S.plan.push({rid:s.value,name:s.options[s.selectedIndex].text,pcs:n,date:$('#pd').value,st:'p'})}
+ else if(D.st){const p=S.plan[D.st];p.st={p:'e',e:'c',c:'p'}[p.st]}else if(D.dp){S.plan.splice(D.dp,1)}
+ else if(id=='rs'){if(!confirm('¿Borrar todos los datos?'))return;try{localStorage.removeItem('lym2')}catch(x){}S={cur:'USD',mg:60,rec:[],plan:[],lab:tpl(PRE[0])}}
+ else return;render()});
+document.addEventListener('input',e=>{const t=e.target,D=t.dataset,l=L();
+ if(D.i!=null){const i=l.ings[D.i];i[D.f]=D.f=='n'?t.value:+t.value||0;if(D.f!='n')upd();else save()}
+ else if(D.l){l[D.l]=+t.value||0;upd()}else if(D.g){S[D.g]=+t.value||0;upd()}else if(D.n){l[D.n]=t.value;save()}
+ else if(D.s!=null){l.steps[D.s][D.f]=D.f=='d'?t.value:t.value;save()}
+ else if(t.id=='q'){fq=t.value;const p=t.selectionStart;render();const q=$('#q');q.focus();q.setSelectionRange(p,p)}});
+document.addEventListener('change',e=>{const t=e.target,D=t.dataset;
+ if(D.f=='n'&&D.i!=null){const i=L().ings[D.i],c=CAT.find(x=>x[0].toLowerCase()==t.value.trim().toLowerCase());if(c){i.n=c[0];i.fl=c[1];i.lq=c[2];if(!i.c)i.c=c[3]}render()}
+ else if(D.cu!=null){S.cur=t.value;render()}});
+document.addEventListener('focusin',e=>{if(e.target.type=='number')setTimeout(()=>e.target.select(),0)});
+render();
+</script>
+</body>
+</html>
