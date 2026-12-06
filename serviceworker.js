@@ -1,5 +1,5 @@
-// Pastry Pro- service worker seguro: nunca devuelve una respuesta vacía
-const CACHE = "Pastry-Pro-v4";
+// Leche y Miel - service worker seguro: nunca devuelve una respuesta vacía
+const CACHE = "Pastry Pro-v4";
 const ASSETS = ["./", "./index.html", "./manifest.json"];
 
 self.addEventListener("install", (event) => {
