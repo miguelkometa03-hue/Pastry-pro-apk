@@ -1,12 +1,12 @@
-// Leche y Miel - service worker (cache-first, funciona sin conexión)
-const CACHE = "leche-y-miel-v3";
+// Pastry Pro - service worker (cache-first, funciona sin conexión)
+const CACHE = "Pastry-Pro-v3";
 const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./icons/icon-192.png",
-  "./icons/icon-512.png",
-  "./icons/maskable-512.png"
+  "./icon-192.png",
+  "./icon-512.png",
+  "./maskable-512.png"
 ];
 
 self.addEventListener("install", (event) => {
