@@ -1,5 +1,5 @@
 {
-  "name": "Pastry Pro",
+  "name": "Pastry-Pro",
   "short_name": "Pastry-Pro",
   "description": "Calculadora profesional de formulación para panaderos y pasteleros: porcentajes, hidratación y costos.",
   "lang": "es",
@@ -64,7 +64,7 @@
       "sizes": "1280x720",
       "type": "image/png",
       "form_factor": "wide",
-      "label": "Pastry Pro en pantalla ancha"
+      "label": "Pastry-Pro en pantalla ancha"
     }
   ]
 }
